@@ -128,28 +128,28 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Navigation */}
-      {view !== "hero" && (
-        <nav className="fixed top-4 right-4 z-50 flex gap-2">
+      <nav className="fixed top-4 right-4 z-50 flex gap-2">
+        {view !== "hero" && (
           <Button
             variant="outline"
             size="sm"
             onClick={() => setView("hero")}
-            className="bg-card/80 backdrop-blur-sm border-border hover:border-primary"
+            className="bg-card/90 backdrop-blur-sm border-border/50 hover:border-primary/50 hover:bg-card shadow-[0_0_15px_hsl(var(--primary)/0.1)]"
           >
             <Home className="w-4 h-4 mr-2" />
             Home
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setView("dashboard")}
-            className="bg-card/80 backdrop-blur-sm border-border hover:border-primary"
-          >
-            <LayoutDashboard className="w-4 h-4 mr-2" />
-            Dashboard
-          </Button>
-        </nav>
-      )}
+        )}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setView("dashboard")}
+          className="bg-card/90 backdrop-blur-sm border-border/50 hover:border-primary/50 hover:bg-card shadow-[0_0_15px_hsl(var(--primary)/0.1)]"
+        >
+          <LayoutDashboard className="w-4 h-4 mr-2" />
+          Dashboard
+        </Button>
+      </nav>
 
       {/* Main Content */}
       <main>
@@ -184,17 +184,6 @@ const Index = () => {
         )}
       </main>
 
-      {/* Dashboard quick access from hero */}
-      {view === "hero" && messages.length > 0 && (
-        <Button
-          onClick={() => setView("dashboard")}
-          className="fixed bottom-8 right-8 bg-card/80 backdrop-blur-sm border border-border hover:border-primary shadow-lg"
-          variant="outline"
-        >
-          <LayoutDashboard className="w-4 h-4 mr-2" />
-          View Dashboard
-        </Button>
-      )}
     </div>
   );
 };

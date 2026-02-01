@@ -9,60 +9,66 @@ All colors MUST be HSL.
 @layer base {
   :root {
     /* VIRO 1.0 - Dark Futuristic Theme */
-    --background: 225 30% 4%;
-    --foreground: 210 20% 90%;
+    --background: 240 20% 3%;
+    --foreground: 220 20% 88%;
 
-    --card: 225 25% 7%;
-    --card-foreground: 210 20% 90%;
+    --card: 240 18% 6%;
+    --card-foreground: 220 20% 88%;
 
-    --popover: 225 25% 8%;
-    --popover-foreground: 210 20% 90%;
+    --popover: 240 18% 7%;
+    --popover-foreground: 220 20% 88%;
 
-    --primary: 185 75% 50%;
-    --primary-foreground: 225 30% 4%;
+    --primary: 220 85% 60%;
+    --primary-foreground: 240 20% 3%;
 
-    --secondary: 225 20% 12%;
-    --secondary-foreground: 210 20% 85%;
+    --secondary: 240 15% 10%;
+    --secondary-foreground: 220 20% 82%;
 
-    --muted: 225 15% 15%;
-    --muted-foreground: 210 10% 55%;
+    --muted: 240 12% 12%;
+    --muted-foreground: 220 10% 50%;
 
-    --accent: 185 60% 45%;
-    --accent-foreground: 225 30% 4%;
+    --accent: 260 70% 55%;
+    --accent-foreground: 240 20% 3%;
 
     --destructive: 0 70% 50%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive-foreground: 220 20% 98%;
 
-    --border: 225 15% 18%;
-    --input: 225 20% 12%;
-    --ring: 185 75% 50%;
+    --border: 240 12% 14%;
+    --input: 240 15% 10%;
+    --ring: 220 85% 60%;
 
     --radius: 0.75rem;
 
-    /* Personality Colors */
-    --aryan: 210 90% 55%;
-    --aryan-glow: 210 100% 65%;
-    --alexander: 15 85% 55%;
-    --alexander-glow: 15 100% 65%;
-    --vikram: 330 75% 60%;
-    --vikram-glow: 330 100% 70%;
-    --core: 185 75% 50%;
-    --core-glow: 185 100% 60%;
+    /* Personality Colors - Dark Blue/Violet Spectrum */
+    --aryan: 220 90% 55%;
+    --aryan-glow: 220 100% 65%;
+    --alexander: 260 80% 55%;
+    --alexander-glow: 260 100% 65%;
+    --vikram: 280 70% 50%;
+    --vikram-glow: 280 100% 60%;
+    --core: 200 100% 50%;
+    --core-glow: 200 100% 65%;
+
+    /* Electron orbit colors */
+    --orbit-1: 210 100% 50%;
+    --orbit-2: 250 90% 55%;
+    --orbit-3: 280 80% 50%;
 
     /* Special Effects */
-    --glow-primary: 0 0 20px hsl(185 75% 50% / 0.4);
-    --glow-aryan: 0 0 20px hsl(210 90% 55% / 0.5);
-    --glow-alexander: 0 0 20px hsl(15 85% 55% / 0.5);
-    --glow-vikram: 0 0 20px hsl(330 75% 60% / 0.5);
+    --glow-primary: 0 0 30px hsl(220 85% 60% / 0.5);
+    --glow-aryan: 0 0 25px hsl(220 90% 55% / 0.6);
+    --glow-alexander: 0 0 25px hsl(260 80% 55% / 0.6);
+    --glow-vikram: 0 0 25px hsl(280 70% 50% / 0.6);
+    --glow-core: 0 0 40px hsl(200 100% 50% / 0.6);
 
-    --sidebar-background: 225 25% 6%;
-    --sidebar-foreground: 210 20% 85%;
-    --sidebar-primary: 185 75% 50%;
-    --sidebar-primary-foreground: 225 30% 4%;
-    --sidebar-accent: 225 20% 12%;
-    --sidebar-accent-foreground: 210 20% 85%;
-    --sidebar-border: 225 15% 18%;
-    --sidebar-ring: 185 75% 50%;
+    --sidebar-background: 240 18% 5%;
+    --sidebar-foreground: 220 20% 82%;
+    --sidebar-primary: 220 85% 60%;
+    --sidebar-primary-foreground: 240 20% 3%;
+    --sidebar-accent: 240 15% 10%;
+    --sidebar-accent-foreground: 220 20% 82%;
+    --sidebar-border: 240 12% 14%;
+    --sidebar-ring: 220 85% 60%;
   }
 }
 

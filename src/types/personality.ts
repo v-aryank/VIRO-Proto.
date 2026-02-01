@@ -55,6 +55,6 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
     description: "Love, Freedom, Emotion, Creativity, Romance",
     traits: ["Love", "Freedom", "Emotion", "Creativity", "Romance", "Escape"],
     color: "vikram",
-    icon: "❤️",
+    icon: "💜",
   },
 };
