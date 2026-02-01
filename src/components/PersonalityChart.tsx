@@ -6,9 +6,9 @@ interface PersonalityChartProps {
 }
 
 const PERSONALITY_COLORS = {
-  aryan: "hsl(210, 90%, 55%)",
-  alexander: "hsl(15, 85%, 55%)",
-  vikram: "hsl(330, 75%, 60%)",
+  aryan: "hsl(220, 90%, 55%)",
+  alexander: "hsl(260, 80%, 55%)",
+  vikram: "hsl(280, 70%, 50%)",
 };
 
 const PERSONALITY_NAMES = {
