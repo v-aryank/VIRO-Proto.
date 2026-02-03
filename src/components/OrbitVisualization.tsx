@@ -5,7 +5,11 @@ interface PersonalitySphere {
   name: string;
   shortName: string;
   traits: string[];
-  orbitClass: string;
+  orbitRadius: number;
+  duration: number;
+  startAngle: number;
+  colorClass: string;
+  glowStyle: string;
 }
 
 const personalities: PersonalitySphere[] = [
@@ -14,21 +18,33 @@ const personalities: PersonalitySphere[] = [
     name: "Aryan",
     shortName: "AR",
     traits: ["Intelligence", "Logic", "Planning", "Focus", "Discipline"],
-    orbitClass: "animate-orbit-1",
+    orbitRadius: 130,
+    duration: 12,
+    startAngle: 0,
+    colorClass: "from-aryan via-aryan/80 to-aryan/60",
+    glowStyle: "0 0 20px hsl(var(--aryan) / 0.7), 0 0 40px hsl(var(--aryan) / 0.4)",
   },
   {
     id: "alexander",
     name: "Alexander",
     shortName: "AL",
     traits: ["Bravery", "Fearlessness", "Fighter", "Justice", "Confidence"],
-    orbitClass: "animate-orbit-2",
+    orbitRadius: 145,
+    duration: 16,
+    startAngle: 120,
+    colorClass: "from-alexander via-alexander/80 to-alexander/60",
+    glowStyle: "0 0 20px hsl(var(--alexander) / 0.7), 0 0 40px hsl(var(--alexander) / 0.4)",
   },
   {
     id: "vikram",
     name: "Vikram Aditya",
     shortName: "VA",
     traits: ["Love", "Freedom", "Emotion", "Creativity", "Romance"],
-    orbitClass: "animate-orbit-3",
+    orbitRadius: 160,
+    duration: 20,
+    startAngle: 240,
+    colorClass: "from-vikram via-vikram/80 to-vikram/60",
+    glowStyle: "0 0 20px hsl(var(--vikram) / 0.7), 0 0 40px hsl(var(--vikram) / 0.4)",
   },
 ];
 
@@ -80,69 +96,59 @@ const OrbitVisualization = () => {
         </div>
       </div>
 
-      {/* Orbiting Electrons (Personalities) */}
-      {personalities.map((personality, index) => {
-        const orbitRadius = 130 + index * 15; // Varying orbit distances
-        const isPaused = hoveredPersonality === personality.id;
+      {/* Orbiting Electrons (Personalities) - Fixed positioning */}
+      {personalities.map((personality) => {
+        const isHovered = hoveredPersonality === personality.id;
         
         return (
           <div
             key={personality.id}
-            className="absolute inset-0 flex items-center justify-center"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
             style={{
-              animation: `orbit-${index + 1} ${12 + index * 4}s linear infinite`,
-              animationPlayState: isPaused ? "paused" : "running",
+              width: personality.orbitRadius * 2,
+              height: personality.orbitRadius * 2,
+              animation: `spin ${personality.duration}s linear infinite`,
+              animationPlayState: isHovered ? "paused" : "running",
             }}
           >
+            {/* Electron positioned at the edge of orbit */}
             <div
-              className="absolute"
+              className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2"
               style={{
-                transform: `translateX(${orbitRadius}px)`,
+                transform: `translateX(-50%) translateY(-50%) rotate(${personality.startAngle}deg)`,
               }}
             >
               {/* Electron trail */}
               <div 
                 className="absolute -inset-1 rounded-full blur-sm opacity-60"
                 style={{
-                  background: index === 0 
-                    ? "hsl(var(--aryan))" 
-                    : index === 1 
-                    ? "hsl(var(--alexander))" 
-                    : "hsl(var(--vikram))",
+                  background: `hsl(var(--${personality.id}))`,
                 }}
               />
               
               {/* Main electron sphere */}
               <div
-                className={`relative w-10 h-10 md:w-12 md:h-12 rounded-full cursor-pointer transition-all duration-300 hover:scale-125 flex items-center justify-center ${
-                  index === 0 
-                    ? "bg-gradient-to-br from-aryan via-aryan/80 to-aryan/60 shadow-[0_0_20px_hsl(var(--aryan)/0.7),0_0_40px_hsl(var(--aryan)/0.4)]" 
-                    : index === 1 
-                    ? "bg-gradient-to-br from-alexander via-alexander/80 to-alexander/60 shadow-[0_0_20px_hsl(var(--alexander)/0.7),0_0_40px_hsl(var(--alexander)/0.4)]"
-                    : "bg-gradient-to-br from-vikram via-vikram/80 to-vikram/60 shadow-[0_0_20px_hsl(var(--vikram)/0.7),0_0_40px_hsl(var(--vikram)/0.4)]"
-                }`}
+                className={`relative w-10 h-10 md:w-12 md:h-12 rounded-full cursor-pointer transition-all duration-300 hover:scale-125 flex items-center justify-center bg-gradient-to-br ${personality.colorClass}`}
+                style={{
+                  boxShadow: personality.glowStyle,
+                }}
                 onMouseEnter={() => setHoveredPersonality(personality.id)}
                 onMouseLeave={() => setHoveredPersonality(null)}
-                style={{
-                  transform: `rotate(${-((index * 120) + (Date.now() / 100))}deg)`,
-                }}
               >
-                <span 
-                  className="text-[10px] md:text-xs font-bold text-white/90 drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]"
-                  style={{ transform: "rotate(0deg)" }}
-                >
+                <span className="text-[10px] md:text-xs font-bold text-white/90 drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]">
                   {personality.shortName}
                 </span>
 
-                {/* Tooltip */}
-                {hoveredPersonality === personality.id && (
+                {/* Tooltip - Fixed positioning outside the rotating container */}
+                {isHovered && (
                   <div 
-                    className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full bg-card/95 backdrop-blur-md border border-border/50 rounded-lg p-3 shadow-[0_0_30px_hsl(var(--primary)/0.2)] min-w-[160px] z-30 animate-fade-in-up"
-                    style={{ transform: "translateX(-50%) translateY(-100%)" }}
+                    className="absolute bottom-full left-1/2 mb-3 bg-card/95 backdrop-blur-md border border-border/50 rounded-lg p-3 shadow-[0_0_30px_hsl(var(--primary)/0.2)] min-w-[160px] z-50"
+                    style={{ 
+                      transform: "translateX(-50%)",
+                      pointerEvents: "none",
+                    }}
                   >
-                    <p className={`font-semibold text-sm mb-1 ${
-                      index === 0 ? "text-aryan" : index === 1 ? "text-alexander" : "text-vikram"
-                    }`}>
+                    <p className={`font-semibold text-sm mb-1 text-${personality.id}`}>
                       {personality.name}
                     </p>
                     <div className="flex flex-wrap gap-1">
