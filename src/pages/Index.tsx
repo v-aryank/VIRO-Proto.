@@ -3,6 +3,7 @@ import HeroSection from "@/components/HeroSection";
 import PersonalitySelector from "@/components/PersonalitySelector";
 import ChatInterface from "@/components/ChatInterface";
 import Dashboard from "@/components/Dashboard";
+import LoadingCurtain from "@/components/LoadingCurtain";
 import { Button } from "@/components/ui/button";
 import { PersonalityId, ChatMessage, PersonalityStats, SystemState } from "@/types/personality";
 import { LayoutDashboard, Home } from "lucide-react";
@@ -71,6 +72,11 @@ const Index = () => {
   const [selectedPersonality, setSelectedPersonality] = useState<PersonalityId | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [stats, setStats] = useState<PersonalityStats>({ aryan: 0, alexander: 0, vikram: 0 });
+  const [isLoading, setIsLoading] = useState(true);
+
+  const handleLoadingComplete = useCallback(() => {
+    setIsLoading(false);
+  }, []);
 
   const handleEnterChat = useCallback(() => {
     setView("select");
@@ -127,6 +133,9 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Loading Curtain */}
+      {isLoading && <LoadingCurtain onComplete={handleLoadingComplete} />}
+
       {/* Navigation */}
       <nav className="fixed top-4 right-4 z-50 flex gap-2">
         {view !== "hero" && (

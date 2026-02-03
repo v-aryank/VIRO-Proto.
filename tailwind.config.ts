@@ -94,17 +94,9 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "orbit-1": {
-          "0%": { transform: "rotateZ(0deg)" },
-          "100%": { transform: "rotateZ(360deg)" },
-        },
-        "orbit-2": {
-          "0%": { transform: "rotateZ(120deg)" },
-          "100%": { transform: "rotateZ(480deg)" },
-        },
-        "orbit-3": {
-          "0%": { transform: "rotateZ(240deg)" },
-          "100%": { transform: "rotateZ(600deg)" },
+        "spin": {
+          "0%": { transform: "translate(-50%, -50%) rotate(0deg)" },
+          "100%": { transform: "translate(-50%, -50%) rotate(360deg)" },
         },
         "pulse-glow": {
           "0%, 100%": { opacity: "0.5", transform: "scale(1)" },
@@ -126,9 +118,7 @@ export default {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "orbit-1": "orbit-1 12s linear infinite",
-        "orbit-2": "orbit-2 16s linear infinite",
-        "orbit-3": "orbit-3 20s linear infinite",
+        "spin": "spin 12s linear infinite",
         "pulse-glow": "pulse-glow 3s ease-in-out infinite",
         "fade-in-up": "fade-in-up 0.5s ease-out",
         "float": "float 4s ease-in-out infinite",
