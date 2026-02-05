@@ -125,17 +125,20 @@ const ChatInterface = ({ personality, messages, onSendMessage, onBack }: ChatInt
 
             <div
               className={cn(
-                "max-w-[75%] rounded-2xl px-4 py-3",
+                "max-w-[85%] rounded-2xl px-4 py-3 whitespace-pre-wrap",
                 message.isUser
                   ? cn("rounded-br-md", getPersonalityColorClass(message.personality))
-                  : "bg-muted rounded-bl-md"
+                  : "bg-muted/80 backdrop-blur-sm rounded-bl-md border border-border/50 shadow-sm"
               )}
             >
-              <p className="text-sm text-foreground leading-relaxed">
+              <p className={cn(
+                "text-sm leading-relaxed",
+                !message.isUser && "font-mono text-[13px]"
+              )}>
                 {message.content}
               </p>
               <span className="text-xs text-muted-foreground mt-1 block">
-                {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {new Date(message.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
 

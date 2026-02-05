@@ -78,7 +78,7 @@ const ActivityTimeline = ({ messages }: ActivityTimelineProps) => {
                 </p>
               </div>
               <span className="text-xs text-muted-foreground whitespace-nowrap">
-                {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {new Date(message.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
           </div>

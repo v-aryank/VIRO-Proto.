@@ -9,12 +9,14 @@ const PERSONALITY_COLORS = {
   aryan: "hsl(220, 90%, 55%)",
   alexander: "hsl(260, 80%, 55%)",
   vikram: "hsl(280, 70%, 50%)",
+  observer: "hsl(200, 100%, 50%)",
 };
 
 const PERSONALITY_NAMES = {
   aryan: "Aryan",
   alexander: "Alexander",
   vikram: "Vikram Aditya",
+  observer: "Observer",
 };
 
 const PersonalityChart = ({ stats }: PersonalityChartProps) => {
@@ -22,9 +24,10 @@ const PersonalityChart = ({ stats }: PersonalityChartProps) => {
     { name: "Aryan", value: stats.aryan, id: "aryan" },
     { name: "Alexander", value: stats.alexander, id: "alexander" },
     { name: "Vikram Aditya", value: stats.vikram, id: "vikram" },
+    { name: "Observer", value: stats.observer, id: "observer" },
   ].filter(item => item.value > 0);
 
-  const total = stats.aryan + stats.alexander + stats.vikram;
+  const total = stats.aryan + stats.alexander + stats.vikram + stats.observer;
 
   if (total === 0) {
     return (
@@ -77,7 +80,7 @@ const PersonalityChart = ({ stats }: PersonalityChartProps) => {
       </ResponsiveContainer>
 
       {/* Legend */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         {Object.entries(PERSONALITY_NAMES).map(([id, name]) => (
           <div key={id} className="text-center">
             <div

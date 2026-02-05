@@ -1,4 +1,4 @@
-export type PersonalityId = "aryan" | "alexander" | "vikram";
+export type PersonalityId = "aryan" | "alexander" | "vikram" | "observer";
 
 export interface Personality {
   id: PersonalityId;
@@ -21,6 +21,7 @@ export interface PersonalityStats {
   aryan: number;
   alexander: number;
   vikram: number;
+  observer: number;
 }
 
 export type SystemStatus = "stable" | "recovering" | "overloaded";
@@ -57,4 +58,19 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
     color: "vikram",
     icon: "💜",
   },
+  observer: {
+    id: "observer",
+    name: "Observer (Neutral)",
+    description: "Neutral Observation, Data Analysis, Bias Suppression",
+    traits: ["Neutrality", "Pure Data", "Observation", "Safety", "Analysis"],
+    color: "primary",
+    icon: "👁️",
+  },
 };
+
+export interface DailySummary {
+  date: string;
+  dominantPersonality: PersonalityId | null;
+  overloadLevel: number;
+  status: SystemStatus;
+}

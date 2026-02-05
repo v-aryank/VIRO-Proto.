@@ -74,7 +74,7 @@ const SystemStatus = ({ systemState }: SystemStatusProps) => {
             <span className="text-muted-foreground">System Load</span>
             <span className={cn(
               systemState.overloadLevel > 70 ? "text-destructive" :
-              systemState.overloadLevel > 40 ? "text-yellow-400" : "text-primary"
+                systemState.overloadLevel > 40 ? "text-yellow-400" : "text-primary"
             )}>
               {systemState.overloadLevel}%
             </span>
@@ -84,7 +84,7 @@ const SystemStatus = ({ systemState }: SystemStatusProps) => {
               className={cn(
                 "h-full transition-all duration-500 rounded-full",
                 systemState.overloadLevel > 70 ? "bg-destructive" :
-                systemState.overloadLevel > 40 ? "bg-yellow-400" : "bg-primary"
+                  systemState.overloadLevel > 40 ? "bg-yellow-400" : "bg-primary"
               )}
               style={{ width: `${systemState.overloadLevel}%` }}
             />
@@ -94,7 +94,7 @@ const SystemStatus = ({ systemState }: SystemStatusProps) => {
 
       {/* Last Updated */}
       <p className="text-xs text-muted-foreground text-center">
-        Last updated: {systemState.lastUpdated.toLocaleTimeString()}
+        Last updated: {new Date(systemState.lastUpdated).toLocaleTimeString()}
       </p>
     </div>
   );

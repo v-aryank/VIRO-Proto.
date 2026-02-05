@@ -64,24 +64,24 @@ const OrbitVisualization = () => {
       {/* Additional orbital rings for depth */}
       <div className="absolute inset-2 rounded-full border border-primary/5" />
       <div className="absolute inset-8 rounded-full border border-primary/8 opacity-50" />
-      
+
       {/* Core Nucleus - A */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
         <div className="relative">
           {/* Outer nucleus glow */}
           <div className="absolute -inset-4 rounded-full bg-core/20 blur-xl animate-pulse-glow" />
           <div className="absolute -inset-2 rounded-full bg-core/30 blur-md" />
-          
+
           {/* Main nucleus */}
           <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-core via-core/80 to-core/60 flex items-center justify-center shadow-[0_0_50px_hsl(var(--core)/0.6),0_0_100px_hsl(var(--core)/0.3),inset_0_0_20px_hsl(var(--core-glow)/0.4)]">
             <span className="text-3xl md:text-4xl font-bold text-background tracking-tighter drop-shadow-[0_0_10px_hsl(var(--core-glow))]">
               A
             </span>
           </div>
-          
+
           {/* Inner glow ring */}
           <div className="absolute inset-0 rounded-full border-2 border-core-glow/50 animate-pulse-glow" />
-          
+
           {/* Nucleus particles */}
           {[...Array(3)].map((_, i) => (
             <div
@@ -99,11 +99,11 @@ const OrbitVisualization = () => {
       {/* Orbiting Electrons (Personalities) - Fixed positioning */}
       {personalities.map((personality) => {
         const isHovered = hoveredPersonality === personality.id;
-        
+
         return (
           <div
             key={personality.id}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
             style={{
               width: personality.orbitRadius * 2,
               height: personality.orbitRadius * 2,
@@ -113,22 +113,22 @@ const OrbitVisualization = () => {
           >
             {/* Electron positioned at the edge of orbit */}
             <div
-              className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2"
+              className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
               style={{
                 transform: `translateX(-50%) translateY(-50%) rotate(${personality.startAngle}deg)`,
               }}
             >
               {/* Electron trail */}
-              <div 
+              <div
                 className="absolute -inset-1 rounded-full blur-sm opacity-60"
                 style={{
                   background: `hsl(var(--${personality.id}))`,
                 }}
               />
-              
+
               {/* Main electron sphere */}
               <div
-                className={`relative w-10 h-10 md:w-12 md:h-12 rounded-full cursor-pointer transition-all duration-300 hover:scale-125 flex items-center justify-center bg-gradient-to-br ${personality.colorClass}`}
+                className={`relative w-10 h-10 md:w-12 md:h-12 rounded-full cursor-pointer transition-all duration-300 hover:scale-125 flex items-center justify-center bg-gradient-to-br ${personality.colorClass} pointer-events-auto`}
                 style={{
                   boxShadow: personality.glowStyle,
                 }}
@@ -141,25 +141,44 @@ const OrbitVisualization = () => {
 
                 {/* Tooltip - Fixed positioning outside the rotating container */}
                 {isHovered && (
-                  <div 
-                    className="absolute bottom-full left-1/2 mb-3 bg-card/95 backdrop-blur-md border border-border/50 rounded-lg p-3 shadow-[0_0_30px_hsl(var(--primary)/0.2)] min-w-[160px] z-50"
-                    style={{ 
+                  <div
+                    className="absolute bottom-full left-1/2 mb-4 bg-background/80 backdrop-blur-xl border border-white/10 rounded-lg p-3 shadow-[0_0_40px_rgba(0,0,0,0.5)] min-w-[180px] z-50 animate-fade-in-up"
+                    style={{
                       transform: "translateX(-50%)",
                       pointerEvents: "none",
                     }}
                   >
-                    <p className={`font-semibold text-sm mb-1 text-${personality.id}`}>
-                      {personality.name}
-                    </p>
-                    <div className="flex flex-wrap gap-1">
-                      {personality.traits.slice(0, 3).map((trait) => (
-                        <span
+                    {/* Corner accents */}
+                    <div className="absolute top-0 left-0 w-2 h-2 border-l border-t border-primary/40 rounded-tl" />
+                    <div className="absolute bottom-0 right-0 w-2 h-2 border-r border-b border-primary/40 rounded-br" />
+
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="font-bold text-[10px] tracking-[0.2em] uppercase text-white/90">
+                        {personality.name}
+                      </p>
+                      <div className={`w-1.5 h-1.5 rounded-full animate-pulse shadow-[0_0_8px_currentColor]`}
+                        style={{ color: `hsl(var(--${personality.id}))`, backgroundColor: 'currentColor' }} />
+                    </div>
+
+                    <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent mb-2" />
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {personality.traits.map((trait) => (
+                        <div
                           key={trait}
-                          className="text-xs px-2 py-0.5 rounded-full bg-muted/80 text-muted-foreground"
+                          className="flex items-center gap-1 opacity-80"
                         >
-                          {trait}
-                        </span>
+                          <div className="w-1 h-1 rounded-full bg-primary/40" />
+                          <span className="text-[9px] text-muted-foreground whitespace-nowrap">
+                            {trait}
+                          </span>
+                        </div>
                       ))}
+                    </div>
+
+                    {/* Scanline effect */}
+                    <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none opacity-10">
+                      <div className="w-full h-1 bg-white/20 animate-sweep" />
                     </div>
                   </div>
                 )}
