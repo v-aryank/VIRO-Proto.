@@ -1,11 +1,12 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import HeroSection from "@/components/HeroSection";
 import PersonalitySelector from "@/components/PersonalitySelector";
 import ChatInterface from "@/components/ChatInterface";
 import Dashboard from "@/components/Dashboard";
 import LoadingCurtain from "@/components/LoadingCurtain";
+import CharacterCreationModal from "@/components/CharacterCreationModal";
 import { Button } from "@/components/ui/button";
-import { PersonalityId, ChatMessage, PersonalityStats, SystemState, DailySummary } from "@/types/personality";
+import { Personality, ChatMessage, PersonalityStats, SystemState, DailySummary, DEFAULT_PERSONALITIES } from "@/types/personality";
 import { LayoutDashboard, Home } from "lucide-react";
 
 type ViewState = "hero" | "select" | "chat" | "dashboard";
@@ -31,7 +32,7 @@ Modes:
 const extractSignals = (content: string): Partial<PersonalityStats> => {
   const text = content.toLowerCase();
 
-  const weights = {
+  const weights: PersonalityStats = {
     aryan: 0,
     alexander: 0,
     vikram: 0,
@@ -58,12 +59,11 @@ const extractSignals = (content: string): Partial<PersonalityStats> => {
     weights.observer += 1.2;
   }
 
-  // Fallback: if no signals detected, give a minor boost to the context
   return weights;
 };
 
 // AI response generator based on sophisticated analytical system
-const generateAIResponse = (personality: PersonalityId, userMessage: string): string => {
+const generateAIResponse = (personality: Personality, userMessage: string): string => {
   const analysisSignals = {
     keywords: userMessage.toLowerCase().split(' '),
     length: userMessage.length,
@@ -72,7 +72,7 @@ const generateAIResponse = (personality: PersonalityId, userMessage: string): st
     containsWill: /will|do|power|fight|strength|goal/i.test(userMessage),
   };
 
-  const personalityMapping: Record<PersonalityId, { prefix: string; focus: string; guidance: string[] }> = {
+  const personalityMapping: Record<string, { prefix: string; focus: string; guidance: string[] }> = {
     aryan: {
       prefix: "[SIGNAL ANALYZED: COGNITIVE VECTOR]",
       focus: "Logic optimization",
@@ -111,7 +111,16 @@ const generateAIResponse = (personality: PersonalityId, userMessage: string): st
     }
   };
 
-  const config = personalityMapping[personality];
+  const config = personalityMapping[personality.id] || {
+    prefix: `[SIGNAL ANALYZED: ${personality.name.toUpperCase()} STATE]`,
+    focus: personality.description,
+    guidance: [
+      `Initializing ${personality.name} observation. Patterns are being recorded in separate segment.`,
+      `Your current state aligns with the ${personality.name} archetype. Qualities of ${personality.traits.join(", ")} are active.`,
+      `Recording data under ${personality.name} profile. Logic and resonance profiles are isolated from other system states.`,
+    ]
+  };
+
   const response = config.guidance[Math.floor(Math.random() * config.guidance.length)];
 
   // Reasoning Simulation
@@ -122,7 +131,7 @@ const generateAIResponse = (personality: PersonalityId, userMessage: string): st
 
 // Calculate system status based on activity
 const calculateSystemStatus = (stats: PersonalityStats): SystemState => {
-  const total = stats.aryan + stats.alexander + stats.vikram + stats.observer;
+  const total = Object.values(stats).reduce((acc, val) => acc + val, 0);
   if (total === 0) {
     return {
       status: "stable",
@@ -132,27 +141,26 @@ const calculateSystemStatus = (stats: PersonalityStats): SystemState => {
     };
   }
 
-  const values = [stats.aryan, stats.alexander, stats.vikram];
-  const max = Math.max(...values);
+  const values = [stats.aryan || 0, stats.alexander || 0, stats.vikram || 0];
+  const max = Math.max(...values, 0);
   const dominantIndex = values.indexOf(max);
-  const personalities: PersonalityId[] = ["aryan", "alexander", "vikram"];
-  const dominantPersonality: PersonalityId = personalities[dominantIndex];
+  const corePersonalities = ["aryan", "alexander", "vikram"];
+  const dominantPersonality = corePersonalities[dominantIndex];
 
   // Calculate base load on message frequency (activity level)
   const activityLoad = Math.min(40, total * 1.5);
 
   // Calculate imbalance based on the dominant active personality
-  const activeTotal = stats.aryan + stats.alexander + stats.vikram;
+  const activeTotal = (stats.aryan || 0) + (stats.alexander || 0) + (stats.vikram || 0);
   const imbalance = activeTotal > 0 ? (max / activeTotal) * 100 : 0;
 
   // Intelligence load: high concentration on one personality increases load
-  // If imbalance is < 50%, it's very stable.
   const concentrationImpact = Math.max(0, (imbalance - 40) * 1.2);
 
   let overloadLevel = Math.min(100, Math.floor(activityLoad + concentrationImpact));
 
   // Observer mode influence: It acts as a cooling system/stabilizer
-  if (stats.observer > 0) {
+  if ((stats.observer || 0) > 0) {
     const stabilizationFactor = (stats.observer / total) * 30;
     overloadLevel = Math.max(5, overloadLevel - stabilizationFactor);
   }
@@ -164,18 +172,30 @@ const calculateSystemStatus = (stats: PersonalityStats): SystemState => {
   return {
     status,
     lastUpdated: new Date(),
-    dominantPersonality: stats.observer > activeTotal ? "observer" : dominantPersonality,
+    dominantPersonality: (stats.observer || 0) > activeTotal ? "observer" : dominantPersonality,
     overloadLevel: Math.floor(overloadLevel),
   };
 };
 
 const Index = () => {
   const [view, setView] = useState<ViewState>("hero");
-  const [selectedPersonality, setSelectedPersonality] = useState<PersonalityId | null>(null);
+  const [selectedPersonalityId, setSelectedPersonalityId] = useState<string | null>(null);
+  const [customPersonalities, setCustomPersonalities] = useState<Record<string, Personality>>(() => {
+    const saved = localStorage.getItem("viro_custom_personalities");
+    return saved ? JSON.parse(saved) : {};
+  });
+
+  const allPersonalities = useMemo(() => {
+    return { ...DEFAULT_PERSONALITIES, ...customPersonalities };
+  }, [customPersonalities]);
+
+  const selectedPersonality = selectedPersonalityId ? allPersonalities[selectedPersonalityId] : null;
+
   const [stats, setStats] = useState<PersonalityStats>(() => {
     const saved = localStorage.getItem("viro_stats");
     return saved ? JSON.parse(saved) : { aryan: 0, alexander: 0, vikram: 0, observer: 0 };
   });
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const saved = localStorage.getItem("viro_messages");
     if (!saved) return [];
@@ -186,7 +206,9 @@ const Index = () => {
       return [];
     }
   });
+
   const [isLoading, setIsLoading] = useState(true);
+  const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
 
   // Persistence hooks
   useEffect(() => {
@@ -197,6 +219,10 @@ const Index = () => {
     localStorage.setItem("viro_messages", JSON.stringify(messages));
   }, [messages]);
 
+  useEffect(() => {
+    localStorage.setItem("viro_custom_personalities", JSON.stringify(customPersonalities));
+  }, [customPersonalities]);
+
   const handleLoadingComplete = useCallback(() => {
     setIsLoading(false);
   }, []);
@@ -205,17 +231,67 @@ const Index = () => {
     setView("select");
   }, []);
 
-  const handleSelectPersonality = useCallback((personality: PersonalityId) => {
-    setSelectedPersonality(personality);
+  const handleSelectPersonality = useCallback((id: string) => {
+    setSelectedPersonalityId(id);
     setView("chat");
   }, []);
+
+  const handleCreateNewCharacter = useCallback((name: string, description: string, traits: string[]) => {
+    const id = name.toLowerCase().replace(/\s+/g, '-');
+
+    if (allPersonalities[id]) {
+      return; // Character with this ID already exists
+    }
+
+    const newPersonality: Personality = {
+      id,
+      name,
+      description,
+      traits,
+      color: "purple-500",
+      icon: "👤", // Default icon for new characters
+    };
+
+    setCustomPersonalities(prev => ({ ...prev, [id]: newPersonality }));
+
+    // Also initialize stats for this new character
+    setStats(prev => ({ ...prev, [id]: 0 }));
+
+    setIsCreationModalOpen(false);
+    setSelectedPersonalityId(id);
+    setView("chat");
+  }, [allPersonalities]); // Added allPersonalities to dependency array
+
+  const handleDeleteCharacter = useCallback((id: string) => {
+    // Prevent deleting default personalities just in case
+    if (DEFAULT_PERSONALITIES[id]) return;
+
+    setCustomPersonalities(prev => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
+    // Clean up messages and stats for this character
+    setMessages(prev => prev.filter(m => m.personality !== id));
+    setStats(prev => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+
+    if (selectedPersonalityId === id) {
+      setSelectedPersonalityId(null);
+      setView("select");
+    }
+  }, [selectedPersonalityId]);
 
   const handleSendMessage = useCallback((content: string) => {
     if (!selectedPersonality) return;
 
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
-      personality: selectedPersonality,
+      personality: selectedPersonality.id,
       content,
       timestamp: new Date(),
       isUser: true,
@@ -228,11 +304,11 @@ const Index = () => {
     setStats(prev => {
       const newStats = { ...prev };
       // Primary personality always gets a base boost
-      newStats[selectedPersonality] += 1;
+      newStats[selectedPersonality.id] = (newStats[selectedPersonality.id] || 0) + 1;
 
-      // Content-based signal boosts
-      (Object.keys(signalImpact) as Array<keyof PersonalityStats>).forEach(key => {
-        newStats[key] = Number((newStats[key] + (signalImpact[key] || 0)).toFixed(2));
+      // Content-based signal boosts only apply to core personalities or the selected one
+      (Object.keys(signalImpact) as Array<string>).forEach(key => {
+        newStats[key] = Number(((newStats[key] || 0) + (signalImpact[key] || 0)).toFixed(2));
       });
 
       return newStats;
@@ -245,7 +321,7 @@ const Index = () => {
     setTimeout(() => {
       const aiResponse: ChatMessage = {
         id: `ai-${Date.now()}`,
-        personality: selectedPersonality,
+        personality: selectedPersonality.id,
         content: generateAIResponse(selectedPersonality, content),
         timestamp: new Date(),
         isUser: false,
@@ -257,7 +333,7 @@ const Index = () => {
   const handleBack = useCallback(() => {
     if (view === "chat") {
       setView("select");
-      setSelectedPersonality(null);
+      setSelectedPersonalityId(null);
     } else if (view === "select" || view === "dashboard") {
       setView("hero");
     }
@@ -271,8 +347,7 @@ const Index = () => {
     const savedSummaries = localStorage.getItem("viro_history");
     const summaries: Record<string, DailySummary> = savedSummaries ? JSON.parse(savedSummaries) : {};
 
-    // Only archive if there's actual activity
-    const totalActivity = stats.aryan + stats.alexander + stats.vikram + stats.observer;
+    const totalActivity = Object.values(stats).reduce((acc, val) => acc + val, 0);
 
     if (totalActivity > 0) {
       const summary: DailySummary = {
@@ -292,13 +367,19 @@ const Index = () => {
       {/* Loading Curtain */}
       {isLoading && <LoadingCurtain onComplete={handleLoadingComplete} />}
 
+      <CharacterCreationModal
+        isOpen={isCreationModalOpen}
+        onClose={() => setIsCreationModalOpen(false)}
+        onCreate={handleCreateNewCharacter}
+      />
+
       {/* Navigation */}
-      <nav className="fixed top-4 left-4 right-4 z-50 flex justify-between items-center pointer-events-none">
+      <nav className="fixed top-4 left-4 right-4 z-50 flex justify-between items-center pointer-events-auto">
         <div
-          className="px-4 py-2 pointer-events-auto cursor-pointer"
+          className="px-4 py-2 cursor-pointer pointer-events-auto"
           onClick={() => setView("hero")}
         >
-          <span className="font-bold tracking-tight text-xl bg-gradient-to-r from-primary to-aryan bg-clip-text text-transparent">VIRO</span>
+          <span className="font-bold tracking-tight text-xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">VIRO</span>
         </div>
 
         <div className="flex gap-2 pointer-events-auto">
@@ -331,7 +412,12 @@ const Index = () => {
 
         {view === "select" && (
           <div className="min-h-screen flex items-center justify-center p-6">
-            <PersonalitySelector onSelect={handleSelectPersonality} />
+            <PersonalitySelector
+              personalities={Object.values(allPersonalities)}
+              onSelect={handleSelectPersonality}
+              onCreateNew={() => setIsCreationModalOpen(true)}
+              onDelete={handleDeleteCharacter}
+            />
           </div>
         )}
 
@@ -339,7 +425,7 @@ const Index = () => {
           <div className="min-h-screen flex items-center justify-center p-6 pt-20">
             <ChatInterface
               personality={selectedPersonality}
-              messages={messages.filter(m => m.personality === selectedPersonality || !m.isUser)}
+              messages={messages.filter(m => m.personality === selectedPersonality.id)}
               onSendMessage={handleSendMessage}
               onBack={handleBack}
             />
@@ -352,6 +438,7 @@ const Index = () => {
               stats={stats}
               systemState={systemState}
               messages={messages}
+              personalities={allPersonalities}
               onBack={handleBack}
             />
           </div>

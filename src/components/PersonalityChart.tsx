@@ -1,58 +1,80 @@
 import { PersonalityStats } from "@/types/personality";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { cn } from "@/lib/utils";
 
 interface PersonalityChartProps {
   stats: PersonalityStats;
+  mode: "core" | "custom";
 }
 
-const PERSONALITY_COLORS = {
+const PERSONALITY_COLORS: Record<string, string> = {
   aryan: "hsl(220, 90%, 55%)",
   alexander: "hsl(260, 80%, 55%)",
   vikram: "hsl(280, 70%, 50%)",
   observer: "hsl(200, 100%, 50%)",
 };
 
-const PERSONALITY_NAMES = {
+const PERSONALITY_NAMES: Record<string, string> = {
   aryan: "Aryan",
   alexander: "Alexander",
   vikram: "Vikram Aditya",
   observer: "Observer",
 };
 
-const PersonalityChart = ({ stats }: PersonalityChartProps) => {
-  const data = [
-    { name: "Aryan", value: stats.aryan, id: "aryan" },
-    { name: "Alexander", value: stats.alexander, id: "alexander" },
-    { name: "Vikram Aditya", value: stats.vikram, id: "vikram" },
-    { name: "Observer", value: stats.observer, id: "observer" },
-  ].filter(item => item.value > 0);
+const PersonalityChart = ({ stats, mode }: PersonalityChartProps) => {
+  const coreIds = ["aryan", "alexander", "vikram", "observer"];
 
-  const total = stats.aryan + stats.alexander + stats.vikram + stats.observer;
+  const data = Object.entries(stats)
+    .filter(([id]) => mode === "core" ? coreIds.includes(id) : !coreIds.includes(id))
+    .map(([id, value]) => ({
+      id,
+      name: PERSONALITY_NAMES[id] || id.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+      value
+    }))
+    .filter(item => item.value > 0);
+
+  const total = data.reduce((acc, item) => acc + item.value, 0);
 
   if (total === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-center">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+        <div className={cn(
+          "w-16 h-16 rounded-full flex items-center justify-center mb-4 transition-all duration-500",
+          mode === "core" ? "bg-muted shadow-[0_0_20px_rgba(255,255,255,0.05)]" : "bg-purple-500/10 shadow-[0_0_20px_rgba(168,85,247,0.1)]"
+        )}>
           <span className="text-2xl">📊</span>
         </div>
-        <p className="text-muted-foreground">No data yet</p>
-        <p className="text-xs text-muted-foreground/70 mt-1">
-          Start chatting to see personality distribution
+        <p className="text-muted-foreground">No {mode} data recorded</p>
+        <p className="text-xs text-muted-foreground/70 mt-1 max-w-[200px] mx-auto">
+          {mode === "core"
+            ? "Initialize core systems to see intelligence distribution"
+            : "Create and interact with custom states to see their metrics"}
         </p>
       </div>
     );
   }
 
+  const getColor = (id: string) => {
+    if (PERSONALITY_COLORS[id]) return PERSONALITY_COLORS[id];
+    // Generate a color based on ID string
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) {
+      hash = id.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const h = Math.abs(hash) % 360;
+    return `hsl(${h}, 70%, 55%)`;
+  };
+
   return (
     <div className="space-y-4">
-      <ResponsiveContainer width="100%" height={200}>
+      <ResponsiveContainer width="100%" height={240}>
         <PieChart>
           <Pie
             data={data}
             cx="50%"
             cy="50%"
-            innerRadius={50}
-            outerRadius={80}
+            innerRadius={60}
+            outerRadius={90}
             paddingAngle={4}
             dataKey="value"
             stroke="none"
@@ -60,9 +82,9 @@ const PersonalityChart = ({ stats }: PersonalityChartProps) => {
             {data.map((entry) => (
               <Cell
                 key={entry.id}
-                fill={PERSONALITY_COLORS[entry.id as keyof typeof PERSONALITY_COLORS]}
+                fill={getColor(entry.id)}
                 style={{
-                  filter: `drop-shadow(0 0 8px ${PERSONALITY_COLORS[entry.id as keyof typeof PERSONALITY_COLORS]}60)`,
+                  filter: `drop-shadow(0 0 8px ${getColor(entry.id)}40)`,
                 }}
               />
             ))}
@@ -74,23 +96,22 @@ const PersonalityChart = ({ stats }: PersonalityChartProps) => {
               borderRadius: "8px",
             }}
             itemStyle={{ color: "hsl(210, 20%, 90%)" }}
-            formatter={(value: number) => [`${value} messages`, ""]}
+            formatter={(value: number) => [`${value} units`, ""]}
           />
         </PieChart>
       </ResponsiveContainer>
 
       {/* Legend */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        {Object.entries(PERSONALITY_NAMES).map(([id, name]) => (
-          <div key={id} className="text-center">
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 max-h-32 overflow-y-auto p-2 scrollbar-thin">
+        {data.map((entry) => (
+          <div key={entry.id} className="flex items-center gap-2">
             <div
-              className="w-3 h-3 rounded-full mx-auto mb-1"
-              style={{ backgroundColor: PERSONALITY_COLORS[id as keyof typeof PERSONALITY_COLORS] }}
+              className="w-2.5 h-2.5 rounded-full"
+              style={{ backgroundColor: getColor(entry.id) }}
             />
-            <p className="text-xs text-muted-foreground">{name}</p>
-            <p className="text-sm font-semibold text-foreground">
-              {Math.round((stats[id as keyof PersonalityStats] / total) * 100) || 0}%
-            </p>
+            <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+              {entry.name}: <span className="text-foreground font-semibold">{Math.round((entry.value / total) * 100)}%</span>
+            </span>
           </div>
         ))}
       </div>

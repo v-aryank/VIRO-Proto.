@@ -1,7 +1,7 @@
-export type PersonalityId = "aryan" | "alexander" | "vikram" | "observer";
+export type PersonalityId = "aryan" | "alexander" | "vikram" | "observer" | string;
 
 export interface Personality {
-  id: PersonalityId;
+  id: string; // Changed from PersonalityId to string for dynamic support
   name: string;
   description: string;
   traits: string[];
@@ -11,29 +11,24 @@ export interface Personality {
 
 export interface ChatMessage {
   id: string;
-  personality: PersonalityId;
+  personality: string; // Changed from PersonalityId to string
   content: string;
   timestamp: Date;
   isUser: boolean;
 }
 
-export interface PersonalityStats {
-  aryan: number;
-  alexander: number;
-  vikram: number;
-  observer: number;
-}
+export type PersonalityStats = Record<string, number>;
 
 export type SystemStatus = "stable" | "recovering" | "overloaded";
 
 export interface SystemState {
   status: SystemStatus;
   lastUpdated: Date;
-  dominantPersonality: PersonalityId | null;
+  dominantPersonality: string | null;
   overloadLevel: number; // 0-100
 }
 
-export const PERSONALITIES: Record<PersonalityId, Personality> = {
+export const DEFAULT_PERSONALITIES: Record<string, Personality> = {
   aryan: {
     id: "aryan",
     name: "Aryan",
@@ -70,7 +65,7 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
 
 export interface DailySummary {
   date: string;
-  dominantPersonality: PersonalityId | null;
+  dominantPersonality: string | null;
   overloadLevel: number;
   status: SystemStatus;
 }

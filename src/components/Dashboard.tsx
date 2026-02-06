@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { PersonalityStats, SystemState, ChatMessage, DailySummary, PERSONALITIES } from "@/types/personality";
+import { Personality, PersonalityStats, SystemState, ChatMessage, DailySummary, DEFAULT_PERSONALITIES } from "@/types/personality";
 import PersonalityChart from "./PersonalityChart";
 import SystemStatus from "./SystemStatus";
 import ActivityTimeline from "./ActivityTimeline";
@@ -11,14 +11,15 @@ interface DashboardProps {
   stats: PersonalityStats;
   systemState: SystemState;
   messages: ChatMessage[];
+  personalities: Record<string, Personality>;
   onBack: () => void;
 }
 
-const Dashboard = ({ stats, systemState, messages, onBack }: DashboardProps) => {
+const Dashboard = ({ stats, systemState, messages, personalities, onBack }: DashboardProps) => {
   const [compareDateA, setCompareDateA] = useState<string>("");
   const [compareDateB, setCompareDateB] = useState<string>("");
 
-  const totalMessages = stats.aryan + stats.alexander + stats.vikram + stats.observer;
+  const totalMessages = Object.values(stats).reduce((acc, val) => acc + val, 0);
 
   const history: Record<string, DailySummary> = useMemo(() => {
     const saved = localStorage.getItem("viro_history");
@@ -51,64 +52,151 @@ const Dashboard = ({ stats, systemState, messages, onBack }: DashboardProps) => 
           <div>
             <h2 className="text-2xl font-bold text-foreground">Analytics Dashboard</h2>
             <p className="text-sm text-muted-foreground">
-              {totalMessages} total observations recorded
+              {totalMessages.toFixed(1)} total system units recorded
             </p>
           </div>
         </div>
       </div>
 
       {/* Dashboard Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Personality Distribution */}
-        <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-border">
-          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            Personality Distribution
-          </h3>
-          <PersonalityChart stats={stats} />
+      <div className="space-y-6">
+        {/* Core Analytics Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Core Distribution */}
+          <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-border">
+            <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-primary" />
+              Core Distribution
+            </h3>
+            <PersonalityChart stats={stats} mode="core" />
+          </div>
+
+          {/* System Status */}
+          <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-border">
+            <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              Core System Status
+            </h3>
+            <SystemStatus systemState={systemState} />
+          </div>
+
+          {/* Recent Activity */}
+          <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-border">
+            <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-primary" />
+              Recent Activity
+            </h3>
+            <ActivityTimeline messages={messages} personalities={personalities} />
+          </div>
         </div>
 
-        {/* System Status */}
-        <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-border">
-          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            Core System Status
-          </h3>
-          <SystemStatus systemState={systemState} />
-        </div>
+        {/* Custom Analytics Row - Only if custom characters have data */}
+        {Object.entries(stats).filter(([id, val]) => !DEFAULT_PERSONALITIES[id] && val > 0).length > 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-purple-500/20 bg-gradient-to-br from-card to-purple-500/5">
+              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-purple-500" />
+                Custom Intelligence Mapping
+              </h3>
+              <PersonalityChart stats={stats} mode="custom" />
+            </div>
 
-        {/* Recent Activity */}
-        <div className="lg:col-span-1 p-6 rounded-2xl bg-card border border-border">
-          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            Recent Activity
-          </h3>
-          <ActivityTimeline messages={messages} />
-        </div>
+            <div className="lg:col-span-2 p-6 rounded-2xl bg-card border border-purple-500/20 flex flex-col justify-center">
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <BarChart2 className="w-6 h-6 text-purple-400" />
+                </div>
+                <div>
+                  <h4 className="text-xl font-bold text-foreground">Custom State Analytics</h4>
+                  <p className="text-sm text-muted-foreground">Unique observation vectors identified outside core system parameters</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {Object.entries(stats)
+                  .filter(([id, val]) => !DEFAULT_PERSONALITIES[id] && val > 0)
+                  .map(([id, val]) => (
+                    <div key={id} className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20">
+                      <p className="text-[10px] font-bold text-purple-400 uppercase tracking-tighter mb-1">{personalities[id]?.name || id}</p>
+                      <p className="text-xl font-bold">{val.toFixed(1)}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">Units recorded</p>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Stats Summary - Restored */}
-      <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl bg-aryan/10 border border-aryan/30">
-          <p className="text-xs text-aryan/80 mb-1">Aryan Mode</p>
-          <p className="text-2xl font-bold text-aryan">{stats.aryan}</p>
-          <p className="text-xs text-muted-foreground">observations</p>
+      {/* Stats Summary - Separated */}
+      <div className="mt-8 space-y-8">
+        {/* Core Systems */}
+        <div>
+          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            Core Intelligence Systems
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {["aryan", "alexander", "vikram", "observer"].map((id) => {
+              const val = stats[id] || 0;
+              const p = personalities[id] || DEFAULT_PERSONALITIES[id];
+
+              return (
+                <div key={id} className={cn(
+                  "p-4 rounded-xl border transition-all hover:scale-105",
+                  id === 'aryan' && "bg-aryan/10 border-aryan/30",
+                  id === 'alexander' && "bg-alexander/10 border-alexander/30",
+                  id === 'vikram' && "bg-vikram/10 border-vikram/30",
+                  id === 'observer' && "bg-primary/10 border-primary/30"
+                )}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-sm">{p?.icon}</span>
+                    <p className={cn("text-xs font-bold uppercase tracking-tighter opacity-80",
+                      id === 'aryan' && "text-aryan",
+                      id === 'alexander' && "text-alexander",
+                      id === 'vikram' && "text-vikram",
+                      id === 'observer' && "text-primary"
+                    )}>{p?.name || id}</p>
+                  </div>
+                  <p className={cn("text-2xl font-bold",
+                    id === 'aryan' && "text-aryan",
+                    id === 'alexander' && "text-alexander",
+                    id === 'vikram' && "text-vikram",
+                    id === 'observer' && "text-primary"
+                  )}>{val.toFixed(1)}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-semibold">units</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div className="p-4 rounded-xl bg-alexander/10 border border-alexander/30">
-          <p className="text-xs text-alexander/80 mb-1">Alexander Mode</p>
-          <p className="text-2xl font-bold text-alexander">{stats.alexander}</p>
-          <p className="text-xs text-muted-foreground">observations</p>
-        </div>
-        <div className="p-4 rounded-xl bg-vikram/10 border border-vikram/30">
-          <p className="text-xs text-vikram/80 mb-1">Vikram Mode</p>
-          <p className="text-2xl font-bold text-vikram">{stats.vikram}</p>
-          <p className="text-xs text-muted-foreground">observations</p>
-        </div>
-        <div className="p-4 rounded-xl bg-primary/10 border border-primary/30">
-          <p className="text-xs text-primary/80 mb-1">Observer Mode</p>
-          <p className="text-2xl font-bold text-primary">{stats.observer}</p>
-          <p className="text-xs text-muted-foreground">observations</p>
-        </div>
+
+        {/* Custom States */}
+        {Object.entries(stats).filter(([id, val]) => !DEFAULT_PERSONALITIES[id] && val > 0).length > 0 && (
+          <div>
+            <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-purple-500" />
+              Custom Observation States
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {Object.entries(stats)
+                .filter(([id, val]) => !DEFAULT_PERSONALITIES[id] && val > 0)
+                .map(([id, val]) => {
+                  const p = personalities[id];
+
+                  return (
+                    <div key={id} className="p-4 rounded-xl border border-purple-500/30 bg-purple-500/10 transition-all hover:scale-105">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm">{p?.icon || "👤"}</span>
+                        <p className="text-xs font-bold uppercase tracking-tighter text-purple-400 opacity-80">{p?.name || id}</p>
+                      </div>
+                      <p className="text-2xl font-bold text-purple-400">{val.toFixed(1)}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase font-semibold">units</p>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Daily History Table */}
@@ -130,7 +218,9 @@ const Dashboard = ({ stats, systemState, messages, onBack }: DashboardProps) => 
             <tbody className="divide-y divide-border/30">
               {sortedDates.map((date) => {
                 const day = history[date];
-                const personality = day.dominantPersonality ? PERSONALITIES[day.dominantPersonality] : null;
+                const personality = day.dominantPersonality ? personalities[day.dominantPersonality] : null;
+                const isDefault = personality && !!DEFAULT_PERSONALITIES[personality.id];
+
                 return (
                   <tr key={date} className="group hover:bg-muted/30 transition-colors">
                     <td className="py-4 pl-2 text-sm font-medium">{date}</td>
@@ -143,6 +233,7 @@ const Dashboard = ({ stats, systemState, messages, onBack }: DashboardProps) => 
                             day.dominantPersonality === 'alexander' && "text-alexander",
                             day.dominantPersonality === 'vikram' && "text-vikram",
                             day.dominantPersonality === 'observer' && "text-primary",
+                            !isDefault && "text-purple-400"
                           )}>
                             {personality.name}
                           </span>
@@ -228,8 +319,8 @@ const Dashboard = ({ stats, systemState, messages, onBack }: DashboardProps) => 
                     <span className="text-xs text-primary font-mono bg-primary/10 px-2 py-0.5 rounded">T-VEC-{summaryA.overloadLevel}</span>
                   </div>
                   <div className="text-center py-4">
-                    <span className="text-4xl block mb-2">{summaryA.dominantPersonality ? PERSONALITIES[summaryA.dominantPersonality].icon : "❓"}</span>
-                    <h4 className="font-bold text-xl">{summaryA.dominantPersonality ? PERSONALITIES[summaryA.dominantPersonality].name : "Unknown"}</h4>
+                    <span className="text-4xl block mb-2">{summaryA.dominantPersonality ? personalities[summaryA.dominantPersonality]?.icon : "❓"}</span>
+                    <h4 className="font-bold text-xl">{summaryA.dominantPersonality ? personalities[summaryA.dominantPersonality]?.name : "Unknown"}</h4>
                     <p className="text-xs text-muted-foreground">Dominant Intelligence Mapping</p>
                   </div>
                   <div className="space-y-2">
@@ -259,8 +350,8 @@ const Dashboard = ({ stats, systemState, messages, onBack }: DashboardProps) => 
                     <span className="text-xs text-primary font-mono bg-primary/10 px-2 py-0.5 rounded">T-VEC-{summaryB.overloadLevel}</span>
                   </div>
                   <div className="text-center py-4">
-                    <span className="text-4xl block mb-2">{summaryB.dominantPersonality ? PERSONALITIES[summaryB.dominantPersonality].icon : "❓"}</span>
-                    <h4 className="font-bold text-xl">{summaryB.dominantPersonality ? PERSONALITIES[summaryB.dominantPersonality].name : "Unknown"}</h4>
+                    <span className="text-4xl block mb-2">{summaryB.dominantPersonality ? personalities[summaryB.dominantPersonality]?.icon : "❓"}</span>
+                    <h4 className="font-bold text-xl">{summaryB.dominantPersonality ? personalities[summaryB.dominantPersonality]?.name : "Unknown"}</h4>
                     <p className="text-xs text-muted-foreground">Dominant Intelligence Mapping</p>
                   </div>
                   <div className="space-y-2">

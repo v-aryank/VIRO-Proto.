@@ -1,11 +1,12 @@
-import { ChatMessage, PERSONALITIES } from "@/types/personality";
+import { ChatMessage, Personality, DEFAULT_PERSONALITIES } from "@/types/personality";
 import { cn } from "@/lib/utils";
 
 interface ActivityTimelineProps {
   messages: ChatMessage[];
+  personalities: Record<string, Personality>;
 }
 
-const ActivityTimeline = ({ messages }: ActivityTimelineProps) => {
+const ActivityTimeline = ({ messages, personalities }: ActivityTimelineProps) => {
   const recentMessages = messages.slice(-5).reverse();
 
   if (recentMessages.length === 0) {
@@ -39,11 +40,17 @@ const ActivityTimeline = ({ messages }: ActivityTimelineProps) => {
           bg: "bg-vikram/10",
           text: "text-vikram",
         };
-      default:
+      case "observer":
         return {
           border: "border-l-primary",
           bg: "bg-primary/10",
           text: "text-primary",
+        };
+      default:
+        return {
+          border: "border-l-purple-500",
+          bg: "bg-purple-500/10",
+          text: "text-purple-400",
         };
     }
   };
@@ -52,7 +59,7 @@ const ActivityTimeline = ({ messages }: ActivityTimelineProps) => {
     <div className="space-y-3">
       {recentMessages.map((message, index) => {
         const colors = getColorClasses(message.personality);
-        const personality = PERSONALITIES[message.personality];
+        const personality = personalities[message.personality];
 
         return (
           <div
@@ -68,9 +75,9 @@ const ActivityTimeline = ({ messages }: ActivityTimelineProps) => {
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-sm">{personality.icon}</span>
-                  <span className={cn("text-xs font-medium", colors.text)}>
-                    {personality.name}
+                  <span className="text-sm">{personality?.icon || "👤"}</span>
+                  <span className={cn("text-xs font-semibold uppercase tracking-tighter opacity-80", colors.text)}>
+                    {personality?.name || message.personality}
                   </span>
                 </div>
                 <p className="text-sm text-foreground line-clamp-2">
